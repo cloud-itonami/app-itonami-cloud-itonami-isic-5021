@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-5021
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.inlandwatertransportdispatch.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-5021")
+  (:iri-base "https://itonami.cloud/ns/inland-water-transport-dispatch#")
+
+  (class :inland-water-transport-dispatch/Vessel
+    (:extends [:kotoba/Resource])
+    (:implements [:inland-water-transport-dispatch/DomainGovernedArtifact])
+    (:primary-key :inland-water-transport-dispatch/entityId)
+    (:required [:inland-water-transport-dispatch/entityId :inland-water-transport-dispatch/vesselName :inland-water-transport-dispatch/vesselType :inland-water-transport-dispatch/capacity :inland-water-transport-dispatch/registrationDate :inland-water-transport-dispatch/isActive])
+    (:invariant "Every vessel must have a unique entityId and a valid vesselType from the ISIC Rev.5 5021 classification set.")
+    (:meaning "governor"))
+
+  (class :inland-water-transport-dispatch/Voyage
+    (:extends [:kotoba/Resource])
+    (:implements [:inland-water-transport-dispatch/DomainGovernedArtifact])
+    (:primary-key :inland-water-transport-dispatch/entityId)
+    (:required [:inland-water-transport-dispatch/entityId :inland-water-transport-dispatch/voyageCode :inland-water-transport-dispatch/departureTime :inland-water-transport-dispatch/arrivalTime :inland-water-transport-dispatch/waterway :inland-water-transport-dispatch/passengerCount])
+    (:invariant "A voyage's departureTime must precede its arrivalTime, and passengerCount must not exceed the operating vessel's capacity.")
+    (:meaning "advisor"))
+
+  (class :inland-water-transport-dispatch/RidershipLog
+    (:extends [:kotoba/Resource])
+    (:implements [:inland-water-transport-dispatch/DomainGovernedArtifact])
+    (:primary-key :inland-water-transport-dispatch/entityId)
+    (:required [:inland-water-transport-dispatch/entityId :inland-water-transport-dispatch/logTimestamp :inland-water-transport-dispatch/boardingCount :inland-water-transport-dispatch/alightingCount :inland-water-transport-dispatch/stationCode])
+    (:invariant "RidershipLog entries must be timestamped after the parent voyage's departureTime and before its arrivalTime.")
+    (:meaning "audit-ledger"))
+
+  (class :inland-water-transport-dispatch/MaintenanceOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:inland-water-transport-dispatch/DomainGovernedArtifact])
+    (:primary-key :inland-water-transport-dispatch/entityId)
+    (:required [:inland-water-transport-dispatch/entityId :inland-water-transport-dispatch/orderDate :inland-water-transport-dispatch/contractorName :inland-water-transport-dispatch/estimatedCost :inland-water-transport-dispatch/isCompleted :inland-water-transport-dispatch/dueDate])
+    (:invariant "A MaintenanceOrder's dueDate must be after its orderDate, and isCompleted cannot be true before dueDate.")
+    (:meaning "procurement"))
+
+  (class :inland-water-transport-dispatch/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:inland-water-transport-dispatch/DomainGovernedArtifact])
+    (:primary-key :inland-water-transport-dispatch/entityId)
+    (:required [:inland-water-transport-dispatch/entityId :inland-water-transport-dispatch/concernType :inland-water-transport-dispatch/severity :inland-water-transport-dispatch/reportedAt :inland-water-transport-dispatch/isResolved])
+    (:invariant "A SafetyConcern with severity >= 4 must block the associated voyage from proceeding until isResolved is true.")
+    (:meaning "governor"))
+
+  (class :inland-water-transport-dispatch/DispatchPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:inland-water-transport-dispatch/DomainGovernedArtifact])
+    (:primary-key :inland-water-transport-dispatch/entityId)
+    (:required [:inland-water-transport-dispatch/entityId :inland-water-transport-dispatch/phaseName :inland-water-transport-dispatch/startedAt :inland-water-transport-dispatch/completedAt :inland-water-transport-dispatch/superstepCount])
+    (:invariant "DispatchPhase records must have completedAt set only after startedAt, and superstepCount must be a positive integer.")
+    (:meaning "supervisor"))
+
+  (relation :inland-water-transport-dispatch/vesselOperatesVoyage
+    (:from :inland-water-transport-dispatch/Vessel)
+    (:to :inland-water-transport-dispatch/Voyage)
+    (:foreign-key :inland-water-transport-dispatch/entityId))
+
+  (relation :inland-water-transport-dispatch/voyageHasRidershipLog
+    (:from :inland-water-transport-dispatch/Voyage)
+    (:to :inland-water-transport-dispatch/RidershipLog)
+    (:foreign-key :inland-water-transport-dispatch/entityId))
+
+  (relation :inland-water-transport-dispatch/vesselHasMaintenanceOrder
+    (:from :inland-water-transport-dispatch/Vessel)
+    (:to :inland-water-transport-dispatch/MaintenanceOrder)
+    (:foreign-key :inland-water-transport-dispatch/entityId))
+
+  (relation :inland-water-transport-dispatch/voyageHasSafetyConcern
+    (:from :inland-water-transport-dispatch/Voyage)
+    (:to :inland-water-transport-dispatch/SafetyConcern)
+    (:foreign-key :inland-water-transport-dispatch/entityId))
+
+  (relation :inland-water-transport-dispatch/dispatchPhaseCoversVoyage
+    (:from :inland-water-transport-dispatch/DispatchPhase)
+    (:to :inland-water-transport-dispatch/Voyage)
+    (:foreign-key :inland-water-transport-dispatch/entityId))
+
+  (action :inland-water-transport-dispatch/register-vessel
+    (:target :inland-water-transport-dispatch/Vessel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new passenger watercraft into the dispatch system with capacity and type classification."))
+
+  (action :inland-water-transport-dispatch/schedule-voyage
+    (:target :inland-water-transport-dispatch/Voyage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new scheduled voyage with departure/arrival times and waterway assignment."))
+
+  (action :inland-water-transport-dispatch/log-ridership-event
+    (:target :inland-water-transport-dispatch/RidershipLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a boarding or alighting event against a voyage with passenger counts."))
+
+  (action :inland-water-transport-dispatch/issue-maintenance-order
+    (:target :inland-water-transport-dispatch/MaintenanceOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a maintenance procurement order linked to a vessel and registered contractor."))
+
+  (action :inland-water-transport-dispatch/flag-safety-concern
+    (:target :inland-water-transport-dispatch/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raises a safety concern with severity classification for investigation and resolution."))
+
+  (action :inland-water-transport-dispatch/advance-dispatch-phase
+    (:target :inland-water-transport-dispatch/DispatchPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the FerryDispatchGovernor superstep loop to the next dispatch phase."))
+
+)
