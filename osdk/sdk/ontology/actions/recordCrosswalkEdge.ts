@@ -8,13 +8,19 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace issueMaintenanceOrder {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contractorName: {
-      displayName: 'ContractorName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,29 +29,17 @@ export namespace issueMaintenanceOrder {
       nullable: false;
       type: 'timestamp';
     };
-    dueDate: {
-      displayName: 'DueDate';
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    estimatedCost: {
-      displayName: 'EstimatedCost';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,17 +53,35 @@ export namespace issueMaintenanceOrder {
       nullable: false;
       type: 'string';
     };
-    isCompleted: {
-      displayName: 'IsCompleted';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    orderDate: {
-      displayName: 'OrderDate';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace issueMaintenanceOrder {
   };
 
   /**
-   * Creates a maintenance procurement order linked to a vessel and registered contractor.
+   * Record a verified crosswalk edge from ISIC-5021.
    */
   export interface Params {
-    readonly contractorName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dueDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly estimatedCost: ActionParam.PrimitiveType<'double'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly orderDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace issueMaintenanceOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a maintenance procurement order linked to a vessel and registered contractor.
+     * Record a verified crosswalk edge from ISIC-5021.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: issueMaintenanceOrder.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<issueMaintenanceOrder.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a maintenance procurement order linked to a vessel and registered contractor.
+ * Record a verified crosswalk edge from ISIC-5021.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contractorName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [dueDate]
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"double">} estimatedCost
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompleted]
- * @param {ActionParam.PrimitiveType<"timestamp">} orderDate
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface issueMaintenanceOrder extends ActionDefinition<issueMaintenanceOrder.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'issueMaintenanceOrder';
-    description: 'Creates a maintenance procurement order linked to a vessel and registered contractor.';
-    displayName: 'Issue Maintenance Order';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISIC-5021.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      MaintenanceOrder: {
+      Isic5021CrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: issueMaintenanceOrder.ParamsDefinition;
-    rid: 'ri.action.issue-maintenance-order';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'issue-maintenance-order';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: issueMaintenanceOrder.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'issueMaintenanceOrder';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'issue-maintenance-order';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const issueMaintenanceOrder: issueMaintenanceOrder = {
-  apiName: 'issueMaintenanceOrder',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'issue-maintenance-order',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };
